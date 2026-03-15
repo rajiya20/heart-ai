@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Heart Risk Predictor | AI-Powered</title>
+  <meta name="description" content="Predict your heart disease risk using an AI-powered machine learning model." />
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      --red-vivid:   #f43f5e;
+      --red-dark:    #be185d;
+      --bg-dark:     #0f0f1a;
+      --card-bg:     #1a1a2e;
+      --card-border: #2a2a45;
+      --text-main:   #e2e8f0;
+      --text-muted-custom: #9ca3af;
+      --input-bg:    rgba(255,255,255,.04);
+      --input-focus: rgba(255,255,255,.06);
+      --nav-bg:      rgba(26,26,46,.8);
+      --card-shadow: 0 24px 60px rgba(0,0,0,.5);
+    }
+
+    [data-theme="light"] {
+      --bg-dark:     #f8fafc;
+      --card-bg:     #ffffff;
+      --card-border: #e2e8f0;
+      --text-main:   #1e293b;
+      --text-muted-custom: #64748b;
+      --input-bg:    #f1f5f9;
+      --input-focus: #ffffff;
+      --nav-bg:      rgba(255,255,255,.9);
+      --card-shadow: 0 10px 40px rgba(0,0,0,.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* ── Animated gradient background ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 20% 20%, rgba(244,63,94,.18) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 40% at 80% 80%, rgba(99,102,241,.15) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .page-wrapper { position: relative; z-index: 1; }
+
+    /* ── Navbar ── */
+    .navbar-custom {
+      background: var(--nav-bg);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--card-border);
+      transition: background-color 0.3s ease;
+    }
+    .navbar-brand-icon {
+      background: linear-gradient(135deg, var(--red-vivid), var(--red-dark));
+      border-radius: 10px;
+      padding: 6px 8px;
+      line-height: 1;
+    }
+
+    /* ── Hero ── */
+    .hero-section { padding: 72px 0 40px; text-align: center; }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(244,63,94,.12);
+      border: 1px solid rgba(244,63,94,.35);
+      color: #fb7185;
+      border-radius: 999px;
+      padding: 5px 16px;
+      font-size: .8rem;
+      font-weight: 600;
+      letter-spacing: .5px;
+      margin-bottom: 20px;
+    }
+    .hero-title {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 800;
+      line-height: 1.15;
+      color: var(--text-main);
+    }
+    .hero-title .gradient-text {
+      background: linear-gradient(90deg, var(--red-vivid), #a855f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-subtitle {
+      color: var(--text-muted-custom);
+      font-size: 1.05rem;
+      max-width: 520px;
+      margin: 12px auto 0;
+    }
+
+    /* ── Stat badges ── */
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,.05);
+      border: 1px solid var(--card-border);
+      border-radius: 999px;
+      padding: 7px 18px;
+      font-size: .82rem;
+      color: var(--text-muted-custom);
+    }
+    .stat-pill .stat-num {
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* ── Main card ── */
+    .main-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 40px 36px;
+      box-shadow: var(--card-shadow);
+      transition: background-color 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+
+    .section-label {
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #fb7185;
+      margin-bottom: 6px;
+    }
+
+    /* ── Form controls ── */
+    .form-label { color: var(--text-main); font-weight: 500; font-size: .9rem; margin-bottom: 6px; }
+    .form-label .label-unit { color: var(--text-muted-custom); font-size: .78rem; font-weight: 400; }
+
+    .form-control, .form-select {
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      color: var(--text-main);
+      padding: 10px 14px;
+      font-size: .92rem;
+      transition: background-color .2s, border-color .2s, box-shadow .2s, color .2s;
+    }
+    .form-control:focus, .form-select:focus {
+      background: var(--input-focus);
+      border-color: var(--red-vivid);
+      box-shadow: 0 0 0 3px rgba(244,63,94,.18);
+      color: var(--text-main);
+      outline: none;
+    }
+    .form-control::placeholder { color: var(--text-muted-custom); opacity: 0.7; }
+    .form-select option { background: var(--card-bg); color: var(--text-main); }
+
+    /* ── Predict button ── */
+    .btn-predict {
+      background: linear-gradient(135deg, var(--red-vivid) 0%, var(--red-dark) 100%);
+      border: none;
+      border-radius: 12px;
+      color: #fff;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 14px 36px;
+      width: 100%;
+      letter-spacing: .3px;
+      transition: opacity .2s, transform .15s, box-shadow .2s;
+      box-shadow: 0 4px 24px rgba(244,63,94,.35);
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-predict:hover  { opacity: .9; transform: translateY(-1px); box-shadow: 0 8px 32px rgba(244,63,94,.45); }
+    .btn-predict:active { transform: translateY(0); }
+    .btn-predict .spinner-border { width: 1.1rem; height: 1.1rem; border-width: 2px; }
+
+    /* ── Result card ── */
+    .result-card {
+      border-radius: 16px;
+      padding: 24px 28px;
+      margin-bottom: 28px;
+      border: 1px solid transparent;
+    }
+    .result-card.high {
+      background: linear-gradient(135deg, rgba(239,68,68,.15), rgba(220,38,38,.08));
+      border-color: rgba(239,68,68,.35);
+    }
+    .result-card.medium {
+      background: linear-gradient(135deg, rgba(245,158,11,.15), rgba(217,119,6,.08));
+      border-color: rgba(245,158,11,.35);
+    }
+    .result-card.low {
+      background: linear-gradient(135deg, rgba(34,197,94,.12), rgba(22,163,74,.06));
+      border-color: rgba(34,197,94,.3);
+    }
+    .result-card.error {
+      background: rgba(99,102,241,.1);
+      border-color: rgba(99,102,241,.3);
+    }
+    .result-icon-wrap {
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+    .result-card.high   .result-icon-wrap { background: rgba(239,68,68,.2);  color: #f87171; }
+    .result-card.medium .result-icon-wrap { background: rgba(245,158,11,.2); color: #fbbf24; }
+    .result-card.low    .result-icon-wrap { background: rgba(34,197,94,.2);  color: #4ade80; }
+    .result-card.error  .result-icon-wrap { background: rgba(99,102,241,.2); color: #818cf8; }
+
+    .result-label { font-size: .72rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; opacity: .7; }
+    .result-main  { font-size: 1.25rem; font-weight: 800; }
+
+    .risk-progress .progress {
+      height: 10px;
+      background: rgba(255,255,255,.08);
+      border-radius: 999px;
+      overflow: visible;
+    }
+    .risk-progress .progress-bar {
+      border-radius: 999px;
+      transition: width 1s ease;
+    }
+    .risk-progress .progress-bar.high-bar   { background: linear-gradient(90deg, #fbbf24, #ef4444); }
+    .risk-progress .progress-bar.medium-bar { background: linear-gradient(90deg, #fcd34d, #f59e0b); }
+    .risk-progress .progress-bar.low-bar    { background: linear-gradient(90deg, #34d399, #22c55e); }
+
+    /* ── Footer ── */
+    .disclaimer {
+      font-size: .78rem;
+      color: #4b5563;
+      text-align: center;
+      margin-top: 32px;
+      padding-bottom: 32px;
+    }
+
+    /* ── Divider ── */
+    .field-divider { border-color: var(--card-border); margin: 24px 0; }
+
+    /* Mobile tweaks */
+    @media (max-width: 576px) {
+      .main-card { padding: 28px 18px; }
+      .hero-section { padding: 52px 0 28px; }
+    }
+
+    /* ── Emergency Flash ── */
+    @keyframes flash { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
+    .flash-icon { animation: flash 1s infinite; }
+  </style>
+</head>
+<body>
+
+<div class="page-wrapper">
+
+  <!-- ── Navbar ── -->
+  <nav class="navbar navbar-custom sticky-top">
+    <div class="container d-flex justify-content-between align-items-center">
+      <div class="d-flex align-items-center gap-3">
+        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="/" style="color: var(--text-main);">
+          <span class="navbar-brand-icon">
+            <i class="bi bi-heart-pulse-fill text-white" style="font-size:1.1rem;"></i>
+          </span>
+          Heart<span style="color:#fb7185;">AI</span>
+        </a>
+        <span class="badge rounded-pill d-none d-sm-inline-block" style="background:rgba(244,63,94,.15);border:1px solid rgba(244,63,94,.3);color:#fb7185;font-size:.72rem;letter-spacing:.5px;">
+          <i class="bi bi-cpu me-1"></i>ML Powered
+        </span>
+      </div>
+      
+      <!-- Theme Toggle -->
+      <button class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-2 rounded-pill px-3" id="themeToggle" style="border-color: var(--card-border); color: var(--text-main);">
+        <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
+        <span class="d-none d-sm-inline" id="themeText" style="font-size: 0.8rem; font-weight: 600;">Dark</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="container py-2" style="max-width:680px;">
+
+    <!-- ── Emergency Alert Banner ── -->
+    {% if is_emergency %}
+    <div class="alert alert-danger d-flex align-items-center mt-4 mb-0" role="alert" style="background: rgba(220,38,38,.15); border: 1px solid rgba(220,38,38,.4); color: #fca5a5;">
+      <i class="bi bi-exclamation-octagon-fill fs-3 me-3 flash-icon text-danger"></i>
+      <div>
+        <h5 class="alert-heading fw-bold mb-1 text-white">EMERGENCY ALERT</h5>
+        <p class="mb-0 fs-6">Critical heart risk detected with active symptoms. Seek immediate medical attention.</p>
+      </div>
+      <a href="https://www.google.com/maps/search/nearest+hospital" target="_blank" class="btn btn-sm btn-danger ms-auto fw-bold text-nowrap">Find Hospital</a>
+    </div>
+    {% endif %}
+
+    <!-- ── Hero ── -->
+    <section class="hero-section">
+      <div class="hero-badge">
+        <i class="bi bi-shield-heart-fill"></i> AI-Powered Cardiac Risk Assessment
+      </div>
+      <h1 class="hero-title">
+        Heart Risk <span class="gradient-text">Predictor</span>
+      </h1>
+      <p class="hero-subtitle">
+        Enter your clinical parameters below and get an instant cardiovascular risk assessment powered by a Random Forest model.
+      </p>
+
+      <!-- Stat pills -->
+      <div class="d-flex flex-wrap justify-content-center gap-2 mt-4">
+        <span class="stat-pill"><span class="stat-num">303</span> Training Samples</span>
+        <span class="stat-pill"><i class="bi bi-tree-fill" style="color:#4ade80;"></i> Random Forest</span>
+        <span class="stat-pill"><span class="stat-num">6</span> Clinical Features</span>
+      </div>
+    </section>
+
+    <!-- ── Result Banner ── -->
+    {% if prediction %}
+    <div class="result-card {{ result }}" id="resultCard">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <div class="result-icon-wrap">
+          {% if result == 'high' %}
+            <i class="bi bi-exclamation-triangle-fill"></i>
+          {% elif result == 'medium' %}
+            <i class="bi bi-exclamation-circle-fill"></i>
+          {% elif result == 'low' %}
+            <i class="bi bi-check-circle-fill"></i>
+          {% else %}
+            <i class="bi bi-info-circle-fill"></i>
+          {% endif %}
+        </div>
+        <div>
+          <div class="result-label">Prediction Result</div>
+          <div class="result-main">{{ prediction }}</div>
+        </div>
+        {% if result in ['high', 'medium', 'low'] %}
+        <div class="ms-auto">
+          <span class="badge rounded-pill px-3 py-2 fs-6 fw-bold
+            {% if result == 'high' %}bg-danger
+            {% elif result == 'medium' %}bg-warning text-dark
+            {% else %}bg-success{% endif %}">
+            {{ risk_percent }}%
+          </span>
+        </div>
+        {% endif %}
+      </div>
+
+      {% if result in ['high', 'medium', 'low'] %}
+      <div class="risk-progress">
+        <div class="d-flex justify-content-between mb-1" style="font-size:.78rem;color:#9ca3af;">
+          <span>Risk Level</span>
+          <span>{{ risk_percent }}% probability</span>
+        </div>
+        <div class="progress">
+          <div class="progress-bar {{ result }}-bar"
+               role="progressbar"
+               style="width: {{ risk_percent }}%"
+               aria-valuenow="{{ risk_percent }}"
+               aria-valuemin="0" aria-valuemax="100">
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- ── Dashboard & Suggestions ── -->
+      {% if chart_data %}
+      <hr class="border-secondary my-4">
+      <div class="row g-4 mt-1">
+        <!-- Chart -->
+        <div class="col-md-5">
+          <h6 class="fw-bold mb-3" style="color: var(--text-main);"><i class="bi bi-bar-chart-fill me-2" style="color:#a855f7;"></i> Vitals vs Baseline</h6>
+          <div style="position: relative; height: 180px; width: 100%;">
+            <canvas id="vitalsChart"></canvas>
+          </div>
+        </div>
+        <!-- Suggestions -->
+        <div class="col-md-7">
+          <h6 class="fw-bold mb-3" style="color: var(--text-main);"><i class="bi bi-list-task me-2" style="color:#4ade80;"></i> Actionable Insights</h6>
+          <div class="d-flex flex-column gap-2">
+            {% for suggestion in suggestions %}
+            <div class="p-3 rounded-3" style="background:var(--input-bg); border:1px solid var(--card-border);">
+              <div class="d-flex align-items-start gap-3">
+                <i class="bi {{ suggestion.icon }} fs-5 {{ suggestion.color }}"></i>
+                <div class="fs-6 lh-sm" style="font-size: 0.9rem !important; color: var(--text-main);">{{ suggestion.text }}</div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      <!-- Pass chart data to JS -->
+      <script id="chartDataJson" type="application/json">
+        {{ chart_data|safe }}
+      </script>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- ── Form Card ── -->
+    <div class="main-card mb-4">
+      <div class="section-label">Clinical Parameters</div>
+      <h2 class="fw-700 mb-1" style="font-size:1.25rem;color:var(--text-main);font-weight:700;">
+        Enter Your Health Data
+      </h2>
+      <p class="mb-4" style="color:var(--text-muted-custom);font-size:.88rem;">All fields are required for an accurate prediction</p>
+
+      <form method="POST" action="/predict" id="predictForm" autocomplete="off">
+
+        <!-- Row 1: Age + Sex -->
+        <div class="row g-3 mb-3">
+          <div class="col-sm-6">
+            <label for="age" class="form-label">
+              <i class="bi bi-calendar3 me-1" style="color:#fb7185;"></i>
+              Age <span class="label-unit">(years)</span>
+            </label>
+            <input type="number" class="form-control" id="age" name="age"
+                   min="20" max="100" placeholder="e.g. 52"
+                   value="{{ form_data.age if form_data else '' }}" required autocomplete="off" />
+          </div>
+          <div class="col-sm-6">
+            <label for="sex" class="form-label">
+              <i class="bi bi-gender-ambiguous me-1" style="color:#fb7185;"></i>
+              Biological Sex
+            </label>
+            <select class="form-select" id="sex" name="sex" required autocomplete="off">
+              <option value="" disabled {% if not form_data %}selected{% endif %}>Select sex</option>
+              <option value="male"   {% if form_data and form_data.sex == 'male'   %}selected{% endif %}>Male</option>
+              <option value="female" {% if form_data and form_data.sex == 'female' %}selected{% endif %}>Female</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Row 2: Chest Pain -->
+        <div class="mb-3">
+          <label for="cp" class="form-label">
+            <i class="bi bi-activity me-1" style="color:#fb7185;"></i>
+            Chest Pain Type
+          </label>
+          <select class="form-select" id="cp" name="cp" required autocomplete="off">
+            <option value="" disabled {% if not form_data %}selected{% endif %}>Select type</option>
+            <option value="typical_angina"  {% if form_data and form_data.cp == 'typical_angina'  %}selected{% endif %}>Typical Angina</option>
+            <option value="atypical_angina" {% if form_data and form_data.cp == 'atypical_angina' %}selected{% endif %}>Atypical Angina</option>
+            <option value="non_anginal"     {% if form_data and form_data.cp == 'non_anginal'     %}selected{% endif %}>Non-Anginal Pain</option>
+            <option value="asymptomatic"    {% if form_data and form_data.cp == 'asymptomatic'    %}selected{% endif %}>Asymptomatic</option>
+          </select>
+        </div>
+
+        <hr class="field-divider" />
+
+        <!-- Row 3: BP + Chol + HR -->
+        <div class="row g-3 mb-4">
+          <div class="col-sm-4">
+            <label for="trestbps" class="form-label">
+              <i class="bi bi-droplet-fill me-1" style="color:#fb7185;"></i>
+              Blood Pressure <span class="label-unit">(mm Hg)</span>
+            </label>
+            <input type="number" class="form-control" id="trestbps" name="trestbps"
+                   min="80" max="220" placeholder="e.g. 130"
+                   value="{{ form_data.trestbps if form_data else '' }}" required autocomplete="off" />
+          </div>
+          <div class="col-sm-4">
+            <label for="chol" class="form-label">
+              <i class="bi bi-moisture me-1" style="color:#fb7185;"></i>
+              Cholesterol <span class="label-unit">(mg/dl)</span>
+            </label>
+            <input type="number" class="form-control" id="chol" name="chol"
+                   min="100" max="600" placeholder="e.g. 240"
+                   value="{{ form_data.chol if form_data else '' }}" required autocomplete="off" />
+          </div>
+          <div class="col-sm-4">
+            <label for="thalach" class="form-label">
+              <i class="bi bi-heart-pulse me-1" style="color:#fb7185;"></i>
+              Max Heart Rate <span class="label-unit">(bpm)</span>
+            </label>
+            <input type="number" class="form-control" id="thalach" name="thalach"
+                   min="60" max="220" placeholder="e.g. 150"
+                   value="{{ form_data.thalach if form_data else '' }}" required autocomplete="off" />
+          </div>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="btn-predict" id="predictBtn">
+          <i class="bi bi-cpu me-2"></i>
+          <span id="btnText">Analyze Heart Risk</span>
+          <span id="btnSpinner" class="d-none">
+            <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+            Analyzing...
+          </span>
+        </button>
+
+      </form>
+    </div>
+
+    <!-- Disclaimer -->
+    <p class="disclaimer">
+      <i class="bi bi-shield-exclamation me-1"></i>
+      This tool is for educational purposes only. Always consult a qualified physician for medical advice.
+    </p>
+
+  </div><!-- /container -->
+</div><!-- /page-wrapper -->
+
+<!-- Bootstrap 5 JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // ── Theme Management ──
+  const htmlEl = document.documentElement;
+  const themeToggle = document.getElementById('themeToggle');
+  const themeIcon = document.getElementById('themeIcon');
+  const themeText = document.getElementById('themeText');
+  let currentChart = null;
+
+  // Setup saved theme
+  const savedTheme = localStorage.getItem('theme') || 'dark';
+  setTheme(savedTheme);
+
+  themeToggle.addEventListener('click', () => {
+    const newTheme = htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    setTheme(newTheme);
+  });
+
+  function setTheme(theme) {
+    htmlEl.setAttribute('data-theme', theme);
+    localStorage.setItem('theme', theme);
+    
+    // Update button UI
+    if (theme === 'light') {
+      themeIcon.className = 'bi bi-brightness-high-fill text-warning';
+      themeText.textContent = 'Light';
+      themeToggle.classList.replace('btn-outline-secondary', 'btn-light');
+    } else {
+      themeIcon.className = 'bi bi-moon-stars-fill text-info';
+      themeText.textContent = 'Dark';
+      themeToggle.classList.replace('btn-light', 'btn-outline-secondary');
+    }
+
+    // Update Chart Text Color if Chart exists
+    if (currentChart) {
+      currentChart.options.scales.x.ticks.color = theme === 'light' ? '#64748b' : '#9ca3af';
+      currentChart.options.scales.y.ticks.color = theme === 'light' ? '#64748b' : '#9ca3af';
+      currentChart.options.plugins.legend.labels.color = theme === 'light' ? '#64748b' : '#9ca3af';
+      currentChart.options.scales.y.grid.color = theme === 'light' ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.05)';
+      currentChart.update();
+    }
+  }
+
+  // Button loading state
+  const predictForm = document.getElementById('predictForm');
+  predictForm.addEventListener('submit', function () {
+    document.getElementById('btnText').classList.add('d-none');
+    document.getElementById('btnSpinner').classList.remove('d-none');
+    document.getElementById('predictBtn').disabled = true;
+  });
+
+  // Clear form on fresh load (if no result card exists)
+  window.addEventListener('pageshow', function(event) {
+    if (!document.getElementById('resultCard')) {
+      predictForm.reset();
+    }
+  });
+
+  // Smooth scroll to result
+  const resultCard = document.getElementById('resultCard');
+  if (resultCard) {
+    setTimeout(() => resultCard.scrollIntoView({ behavior: 'smooth', block: 'center' }), 120);
+  }
+
+  // Data Visualization Dashboard (Chart.js)
+  const chartDataEl = document.getElementById('chartDataJson');
+  if (chartDataEl) {
+    const chartData = JSON.parse(chartDataEl.textContent);
+    const ctx = document.getElementById('vitalsChart').getContext('2d');
+    
+    Chart.defaults.color = htmlEl.getAttribute('data-theme') === 'light' ? '#64748b' : '#9ca3af';
+    Chart.defaults.font.family = 'Inter';
+
+    currentChart = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: chartData.labels,
+        datasets: [
+          {
+            label: 'Your Data',
+            data: chartData.user_data,
+            backgroundColor: 'rgba(244, 63, 94, 0.8)',
+            borderColor: 'rgba(244, 63, 94, 1)',
+            borderWidth: 1,
+            borderRadius: 4
+          },
+          {
+            label: 'Healthy Baseline',
+            data: chartData.healthy_data,
+            backgroundColor: 'rgba(74, 222, 128, 0.4)',
+            borderColor: 'rgba(74, 222, 128, 0.8)',
+            borderWidth: 1,
+            borderRadius: 4
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'top',
+            labels: { 
+              boxWidth: 10, font: { size: 10 },
+              color: htmlEl.getAttribute('data-theme') === 'light' ? '#64748b' : '#9ca3af'
+            }
+          }
+        },
+        scales: {
+          y: { 
+            beginAtZero: true, 
+             ticks: { color: htmlEl.getAttribute('data-theme') === 'light' ? '#64748b' : '#9ca3af' },
+            grid: { color: htmlEl.getAttribute('data-theme') === 'light' ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.05)' } 
+          },
+          x: { 
+            grid: { display: false },
+             ticks: { color: htmlEl.getAttribute('data-theme') === 'light' ? '#64748b' : '#9ca3af' }
+          }
+        }
+      }
+    });
+  }
+</script>
+
+</body>
+</html>
